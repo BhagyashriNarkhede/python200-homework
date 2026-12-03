@@ -114,6 +114,11 @@ def get_supabase_client():
 
 # --- Step 3: Load ---
 
+# Idempotency check:
+# I ran the pipeline a second time and the total row count
+# remained 367. This confirms that upsert prevents duplicate
+# records when the pipeline runs multiple times.
+
 def load_weather_data(supabase, records):
     response = (
         supabase.table("weather_raw")
