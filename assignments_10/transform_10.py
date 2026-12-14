@@ -166,46 +166,48 @@ def load(enrichment_records):
 
 
 # Step 5: Verify
-
-# Get the actual total number of enriched rows
-total_check = (
-    supabase.table("weather_enriched")
-    .select("date", count="exact")
-    .execute()
-)
-
-print(f"\nTotal enriched rows: {total_check.count}")
-
-# Display 5 sample rows
-check = (
-    supabase.table("weather_enriched")
-    .select("*")
-    .limit(5)
-    .execute()
-)
-
-print("Sample rows:")
-for row in check.data:
-    print(
-        f"{row['date']} | "
-        f"good={row['good_for_running']} | "
-        f"conf={row['confidence']:.2f}"
+@task
+def verify():
+    # Get the actual total number of enriched rows
+    total_check = (
+        supabase.table("weather_enriched")
+        .select("date", count="exact")
+        .execute()
     )
-    print(f"  {row['llm_summary']}")
-    print()
 
-# Count days classified as good for running
-good_count = (
-    supabase.table("weather_enriched")
-    .select("date", count="exact")
-    .eq("good_for_running", True)
-    .execute()
-)
+    print(f"\nTotal enriched rows: {total_check.count}")
 
-print(
-    f"Good-for-running days in weather_enriched: "
-    f"{good_count.count}"
-)
+    # Display 5 sample rows
+    check = (
+        supabase.table("weather_enriched")
+        .select("*")
+        .limit(5)
+        .execute()
+    )
+
+    print("Sample rows:")
+    for row in check.data:
+        print(
+            f"{row['date']} | "
+            f"good={row['good_for_running']} | "
+            f"conf={row['confidence']:.2f}"
+        )
+        print(f"  {row['llm_summary']}")
+        print()
+
+    # Count days classified as good for running
+    good_count = (
+        supabase.table("weather_enriched")
+        .select("date", count="exact")
+        .eq("good_for_running", True)
+        .execute()
+    )
+
+    print(
+        f"Good-for-running days in weather_enriched: "
+        f"{good_count.count}"
+    )
+
 
 # Step 5 Reflection:
 # A strong llm_summary is specific to the day's weather conditions
@@ -213,25 +215,27 @@ print(
 # A weak llm_summary is vague, does not mention relevant weather
 # conditions, or does not provide useful guidance.
 
-
+# Step 7: Orchestrate with Prefect
 # Step 7: Orchestrate with Prefect
 @flow(log_prints=True)
 def double_transform_flow():
     records = read_records()
-    if not records:
-        print("Nothing to do — all records already enriched.")
-        return
 
-    print(f"Processing {len(records)} new records")
-    enrichment_records = classify(records)
-    enrichment_records = enrich(enrichment_records, records)
-    count = load(enrichment_records)
-    print(f"Loaded {count} enriched records")
+    if records:
+        print(f"Processing {len(records)} new records")
+        enrichment_records = classify(records)
+        enrichment_records = enrich(enrichment_records, records)
+        count = load(enrichment_records)
+        print(f"Loaded {count} enriched records")
+    else:
+        print("Nothing to do — all records already enriched.")
+
+    # Step 5: Verify after loading
+    verify()
 
 
 if __name__ == "__main__":
     double_transform_flow()
-
 
 
 # Step 8: Reflection
