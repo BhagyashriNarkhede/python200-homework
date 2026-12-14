@@ -48,3 +48,9 @@ ORDER BY good_for_running;
 -- The total is 367 days.
 -- The good-day count of 163 matches the count printed by the Python
 -- code in Step 5, so the results are consistent.
+
+-- Strong vs. weak llm_summary evaluation:
+-- A strong llm_summary is specific to the day's weather conditions
+-- and gives a clear, practical running recommendation.
+-- A weak llm_summary is vague, does not mention relevant weather
+-- conditions, or does not provide useful guidance.
