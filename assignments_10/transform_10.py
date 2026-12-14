@@ -210,12 +210,20 @@ def verify():
 
 
 # Step 5 Reflection:
-# A strong llm_summary is specific to the day's weather conditions
-# and gives a clear, practical running recommendation.
-# A weak llm_summary is vague, does not mention relevant weather
-# conditions, or does not provide useful guidance.
+# A strong summary was generated for January 30, 2023:
+# "With a high of 17.1°C, light wind, and only mild precipitation,
+# today is a good day for running."
+# This is a good summary because it uses specific weather conditions
+# and gives a clear recommendation.
+#
+# A weaker summary was generated for January 28, 2023:
+# "Given the mild temperatures and calm winds, it's best to skip
+# running today, as conditions are predicted to be not ideal."
+# This summary does not explain why the conditions are not ideal.
+# Its low classifier confidence of 0.22 may have contributed to
+# the unclear recommendation.
 
-# Step 7: Orchestrate with Prefect
+
 # Step 7: Orchestrate with Prefect
 @flow(log_prints=True)
 def double_transform_flow():
